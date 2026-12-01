@@ -1,6 +1,6 @@
 # TASKS.md — `us-recall-shield` Implementation Roadmap
 
-- [ ] **Task 1: Project Architecture & Virtual Environment Setup**
+- [x] **Task 1: Project Architecture & Virtual Environment Setup**
   - Create directory layout (`.actor/`, `src/`, `src/sources/`, `tests/`, `tests/fixtures/`).
   - Create `requirements.txt` and `pyproject.toml` (configuring `pytest`, `asyncio_mode = "auto"`, and coverage targets).
   - Set up `.venv` and install all dependencies.
