@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "disclaimer": "Do not rely on openFDA to make decisions regarding medical care.",
+    "results": {
+      "skip": 0,
+      "limit": 25,
+      "total": 3
+    }
+  },
+  "results": [
+    {
+      "event_id": "94123",
+      "recall_number": "F-1042-2025",
+      "status": "Ongoing",
+      "classification": "Class I",
+      "product_type": "Food",
+      "recalling_firm": "SunValley Nut Co.",
+      "product_description": "Organic Creamy Peanut Butter, 16 oz glass jar, UPC 0-12345-67890-1",
+      "reason_for_recall": "Potential contamination with Salmonella.",
+      "recall_initiation_date": "20250118",
+      "report_date": "20250129",
+      "distribution_pattern": "Nationwide in the US",
+      "code_info": "Lot PB2501A, Best By 01/2026",
+      "product_quantity": "14,200 jars",
+      "voluntary_mandated": "Voluntary: Firm initiated",
+      "initial_firm_notification": "Press Release"
+    },
+    {
+      "event_id": "94124",
+      "recall_number": "F-1043-2025",
+      "status": "Completed",
+      "classification": "Class II",
+      "product_type": "Food",
+      "recalling_firm": "Valley Bakery LLC",
+      "product_description": "Peanut Butter Chocolate Chip Cookies, 12 oz box",
+      "reason_for_recall": "Undeclared milk allergen in chocolate chips.",
+      "recall_initiation_date": "20241105",
+      "report_date": "20241115",
+      "distribution_pattern": "California, Oregon, and Washington",
+      "code_info": "Lot VB2411",
+      "voluntary_mandated": "Voluntary: Firm initiated"
+    },
+    {
+      "event_id": "94125",
+      "recall_number": "D-0211-2025",
+      "status": "Terminated",
+      "classification": "Class III",
+      "product_type": "Drugs",
+      "recalling_firm": "MediCare Pharma Inc.",
+      "product_description": "Allergy Relief Tablets 10mg, 30 count bottle",
+      "reason_for_recall": "Minor label misprint on dosage chart.",
+      "recall_initiation_date": "20241210",
+      "report_date": "20241220",
+      "distribution_pattern": "TX, FL, NY",
+      "code_info": "NDC 12345-678-30"
+    }
+  ]
+}

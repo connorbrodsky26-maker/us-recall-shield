@@ -18,7 +18,7 @@
   - Build shared `httpx.AsyncClient` factory with browser-compatible `User-Agent`, exponential backoff retries (max 2 retries on `429`/`502`/`503`/`504`), and strict per-request timeouts (`3.5s`).
   - Build lightweight TTL disk/memory cache in `src/cache.py` for bulk feeds like USDA FSIS.
 
-- [ ] **Task 5: openFDA Connector (`src/sources/fda.py`)**
+- [x] **Task 5: openFDA Connector (`src/sources/fda.py`)**
   - Query `https://api.fda.gov/{food|drug|device}/enforcement.json` concurrently based on `fda_category`.
   - Properly escape openFDA Lucene `search=` queries and handle `date_from`.
   - Handle HTTP `404` gracefully as zero matches (`status="empty"`), map Class I/II/III, normalize dates.
