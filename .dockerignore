@@ -1,0 +1,13 @@
+.venv/
+.git/
+.gitignore
+.pytest_cache/
+.coverage
+.cache/
+storage/
+__pycache__/
+*.py[cod]
+tests/
+AGENTS.md
+TASKS.md
+RUN_REPORT.md
