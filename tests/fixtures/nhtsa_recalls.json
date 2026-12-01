@@ -1,0 +1,35 @@
+{
+  "Count": 2,
+  "Message": "Results returned successfully",
+  "results": [
+    {
+      "Manufacturer": "Honda (American Honda Motor Co.)",
+      "NHTSACampaignNumber": "23V123000",
+      "parkIt": true,
+      "parkOutSide": false,
+      "ReportReceivedDate": "14/02/2024",
+      "Component": "AIR BAGS:FRONTAL:DRIVER SIDE:INFLATOR MODULE",
+      "Summary": "American Honda Motor Co. is recalling certain 2003 Accord vehicles equipped with defective Takata air bag inflators.",
+      "Consequence": "An inflator explosion may result in sharp metal fragments striking the driver or occupants resulting in serious injury or death.",
+      "Remedy": "Dealers will replace the driver frontal air bag inflator free of charge.",
+      "Notes": "Do not drive vehicle until repaired.",
+      "ModelYear": "2003",
+      "Make": "HONDA",
+      "Model": "ACCORD"
+    },
+    {
+      "Manufacturer": "Honda (American Honda Motor Co.)",
+      "NHTSACampaignNumber": "22V456000",
+      "parkIt": false,
+      "parkOutSide": true,
+      "ReportReceivedDate": "05/11/2023",
+      "Component": "ELECTRICAL SYSTEM:WIRING",
+      "Summary": "Engine compartment wiring harness may short circuit while parked.",
+      "Consequence": "An electrical short increases the risk of a fire while parked or driving.",
+      "Remedy": "Dealers will inspect and replace the wiring harness free of charge.",
+      "ModelYear": "2003",
+      "Make": "HONDA",
+      "Model": "ACCORD"
+    }
+  ]
+}

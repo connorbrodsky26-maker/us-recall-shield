@@ -37,7 +37,7 @@
   - Filter cached records in-memory by `query` and `date_from`.
   - Write unit tests in `tests/test_usda.py`.
 
-- [ ] **Task 8: NHTSA Vehicle & VIN Recall Connector (`src/sources/nhtsa.py`)**
+- [x] **Task 8: NHTSA Vehicle & VIN Recall Connector (`src/sources/nhtsa.py`)**
   - Support VIN resolution via `DecodeVinValues` -> `recallsByVehicle`, and direct Make/Model/Year lookup.
   - Skip cleanly when only `query` is provided and no vehicle fields are set.
   - Map `parkIt`/`parkOutSide` to `"HIGH"` severity and normalize `ReportReceivedDate`.
