@@ -8,7 +8,16 @@ from typing import Any
 
 import pytest
 
+from src.cache import default_cache
+
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture(autouse=True)
+def _isolate_default_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Isolate process-wide TTLCache per test so offline fixtures never pollute .cache/."""
+    monkeypatch.setattr(default_cache, "cache_dir", tmp_path / "cache")
+    monkeypatch.setattr(default_cache, "_memory", {})
 
 
 @pytest.fixture
