@@ -43,7 +43,7 @@
   - Map `parkIt`/`parkOutSide` to `"HIGH"` severity and normalize `ReportReceivedDate`.
   - Write unit tests in `tests/test_nhtsa.py`.
 
-- [ ] **Task 9: Relevance Ranking, Deduplication & Severity Engine (`src/scoring.py`)**
+- [x] **Task 9: Relevance Ranking, Deduplication & Severity Engine (`src/scoring.py`)**
   - Deduplicate by `uid`, compute `relevance_score` (`0–100`) using `rapidfuzz`.
   - Compute composite ranking score (60% relevance, 25% severity, 15% recency).
   - Filter low-confidence noise (`relevance_score < 25.0` when `query` is used) and slice to `limit`.
