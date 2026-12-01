@@ -30,7 +30,7 @@
   - Detect HTTP 200 error payloads and gracefully degrade on HTTP 403 datacenter blocks.
   - Write unit tests in `tests/test_cpsc.py`.
 
-- [ ] **Task 7: USDA FSIS Meat/Poultry/Egg Connector (`src/sources/usda.py`)**
+- [x] **Task 7: USDA FSIS Meat/Poultry/Egg Connector (`src/sources/usda.py`)**
   - Fetch `https://www.fsis.usda.gov/fsis/api/recall/v/1` using TTL cache.
   - Deduplicate Spanish duplicate records preferring English (`langcode == "en"` or non-Spanish title).
   - Gracefully degrade on HTTP 403 / timeouts (`status="degraded"`).
