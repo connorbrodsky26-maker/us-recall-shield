@@ -5,7 +5,7 @@
   - Create `requirements.txt` and `pyproject.toml` (configuring `pytest`, `asyncio_mode = "auto"`, and coverage targets).
   - Set up `.venv` and install all dependencies.
 
-- [ ] **Task 2: Apify Actor & MCP-Optimized Schemas (`.actor/`)**
+- [x] **Task 2: Apify Actor & MCP-Optimized Schemas (`.actor/`)**
   - Create `.actor/actor.json` configured for Python 3.11+, limited permissions, and dataset schema reference.
   - Create `.actor/input_schema.json` using flat, primitive, AI-agent-friendly fields with detailed descriptions and examples.
   - Create `.actor/dataset_schema.json` defining clean tabular views for Apify Console and MCP clients.

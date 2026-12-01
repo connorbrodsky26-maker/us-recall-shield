@@ -1,0 +1,163 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "uid": {
+        "type": "string",
+        "description": "Deterministic SHA-256 short hash of `{agency}:{recall_number}` for deduplication."
+      },
+      "agency": {
+        "type": "string",
+        "enum": ["FDA", "CPSC", "USDA_FSIS", "NHTSA"],
+        "description": "Originating U.S. federal agency."
+      },
+      "sub_category": {
+        "type": "string",
+        "description": "Normalized jurisdiction sub-category (e.g., food, drug, device, consumer_product, meat_poultry_egg, vehicle)."
+      },
+      "recall_number": {
+        "type": "string",
+        "description": "Official agency recall or campaign identifier."
+      },
+      "recall_date": {
+        "type": ["string", "null"],
+        "description": "Normalized ISO-8601 recall date (YYYY-MM-DD)."
+      },
+      "status": {
+        "type": "string",
+        "description": "Normalized recall lifecycle status (Ongoing, Active, Closed, Terminated, Unknown)."
+      },
+      "hazard_severity": {
+        "type": "string",
+        "enum": ["HIGH", "MEDIUM", "LOW", "UNKNOWN"],
+        "description": "Normalized hazard severity tier."
+      },
+      "severity_score": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Numeric severity score (0-100) used for composite ranking."
+      },
+      "relevance_score": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Fuzzy/token match relevance score (0.0-100.0) against the input query."
+      },
+      "firm_or_manufacturer": {
+        "type": "string",
+        "description": "Recalling firm, brand owner, establishment, or vehicle manufacturer."
+      },
+      "product_title": {
+        "type": "string",
+        "description": "Normalized product title or description."
+      },
+      "hazard_reason": {
+        "type": "string",
+        "description": "Primary hazard, defect, allergen, or contamination reason for recall."
+      },
+      "remedy_or_action": {
+        "type": ["string", "null"],
+        "description": "Recommended consumer or dealer remedy / corrective action."
+      },
+      "affected_states": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Standardized 2-letter U.S. state abbreviations or [\"NATIONWIDE\"]."
+      },
+      "source_url": {
+        "type": ["string", "null"],
+        "description": "Official federal recall notice URL when provided."
+      },
+      "raw_metadata": {
+        "type": "object",
+        "description": "Compact agency-specific identifiers (campaign number, UPCs, lot codes, classification)."
+      }
+    },
+    "required": [
+      "uid",
+      "agency",
+      "sub_category",
+      "recall_number",
+      "status",
+      "hazard_severity",
+      "severity_score",
+      "relevance_score",
+      "firm_or_manufacturer",
+      "product_title",
+      "hazard_reason",
+      "affected_states",
+      "raw_metadata"
+    ]
+  },
+  "views": {
+    "overview": {
+      "title": "Recall Overview",
+      "transformation": {
+        "fields": [
+          "agency",
+          "hazard_severity",
+          "recall_date",
+          "recall_number",
+          "product_title",
+          "firm_or_manufacturer",
+          "hazard_reason",
+          "relevance_score",
+          "severity_score",
+          "status",
+          "source_url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "agency": { "label": "Agency", "format": "text" },
+          "hazard_severity": { "label": "Severity", "format": "text" },
+          "recall_date": { "label": "Recall Date", "format": "text" },
+          "recall_number": { "label": "Recall #", "format": "text" },
+          "product_title": { "label": "Product", "format": "text" },
+          "firm_or_manufacturer": { "label": "Manufacturer / Firm", "format": "text" },
+          "hazard_reason": { "label": "Hazard / Reason", "format": "text" },
+          "relevance_score": { "label": "Relevance", "format": "number" },
+          "severity_score": { "label": "Severity Score", "format": "number" },
+          "status": { "label": "Status", "format": "text" },
+          "source_url": { "label": "Official Notice", "format": "link" }
+        }
+      }
+    },
+    "safety_details": {
+      "title": "Safety & Distribution Details",
+      "transformation": {
+        "fields": [
+          "uid",
+          "agency",
+          "sub_category",
+          "recall_number",
+          "hazard_severity",
+          "product_title",
+          "hazard_reason",
+          "remedy_or_action",
+          "affected_states",
+          "source_url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "uid": { "label": "UID", "format": "text" },
+          "agency": { "label": "Agency", "format": "text" },
+          "sub_category": { "label": "Category", "format": "text" },
+          "recall_number": { "label": "Recall #", "format": "text" },
+          "hazard_severity": { "label": "Severity", "format": "text" },
+          "product_title": { "label": "Product", "format": "text" },
+          "hazard_reason": { "label": "Hazard", "format": "text" },
+          "remedy_or_action": { "label": "Remedy / Action", "format": "text" },
+          "affected_states": { "label": "Affected States", "format": "array" },
+          "source_url": { "label": "Source URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

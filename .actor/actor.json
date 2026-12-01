@@ -1,0 +1,26 @@
+{
+  "actorSpecification": 1,
+  "name": "us-recall-shield",
+  "title": "US Recall Shield — Multi-Agency Federal Recall Search (FDA, CPSC, USDA, NHTSA)",
+  "description": "Real-time, zero-API-key async aggregation engine querying U.S. FDA, CPSC, USDA FSIS, and NHTSA recall databases concurrently, returning normalized, severity-ranked records for AI shopping, supply-chain, legal due-diligence, and consumer-safety agents.",
+  "version": "0.1",
+  "usesStandbyMode": false,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "environmentVariables": {
+    "ACTOR_PERMISSION_LEVEL": "LIMITED_PERMISSIONS"
+  },
+  "defaultRunOptions": {
+    "build": "latest",
+    "timeoutSecs": 60,
+    "memoryMbytes": 512
+  },
+  "meta": {
+    "templateId": "python-empty",
+    "pythonVersion": ">=3.11"
+  }
+}

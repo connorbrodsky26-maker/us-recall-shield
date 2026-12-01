@@ -1,0 +1,98 @@
+{
+  "title": "US Recall Shield Input",
+  "description": "Search U.S. federal recall databases (FDA, CPSC, USDA FSIS, NHTSA) concurrently in a single fast call. Provide either a product/brand/allergen query, a 17-character VIN, or vehicle make + model + year.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "query": {
+      "title": "Product, Brand, Allergen, or Keyword Query",
+      "type": "string",
+      "description": "Product name, brand, company, allergen, or hazard keyword (e.g., \"peanut butter\", \"lithium battery\", \"stroller\", \"Salmonella\"). Required unless `vin` or (`vehicle_make` + `vehicle_model` + `vehicle_year`) is provided.",
+      "editor": "textfield",
+      "example": "peanut butter"
+    },
+    "agencies": {
+      "title": "Federal Agencies",
+      "type": "array",
+      "description": "Which U.S. federal recall agencies to query concurrently. Choose from FDA (food/drugs/devices), CPSC (consumer goods/toys/appliances), USDA FSIS (meat/poultry/eggs), and NHTSA (vehicles/tires/car seats).",
+      "editor": "select",
+      "default": ["fda", "cpsc", "usda", "nhtsa"],
+      "items": {
+        "type": "string",
+        "enum": ["fda", "cpsc", "usda", "nhtsa"],
+        "enumTitles": [
+          "FDA (Food, Drugs, Medical Devices)",
+          "CPSC (Consumer Products, Toys, Appliances)",
+          "USDA FSIS (Meat, Poultry, Egg Products)",
+          "NHTSA (Vehicles, Tires, Car Seats)"
+        ]
+      }
+    },
+    "fda_category": {
+      "title": "FDA Sub-Category",
+      "type": "string",
+      "description": "Sub-filter applied when `fda` is included in `agencies`. Use `all` to query food, drug, and device enforcement endpoints concurrently.",
+      "editor": "select",
+      "enum": ["all", "food", "drug", "device"],
+      "enumTitles": ["All FDA Categories", "Food", "Drug", "Medical Device"],
+      "default": "all"
+    },
+    "vin": {
+      "title": "Vehicle Identification Number (VIN)",
+      "type": "string",
+      "description": "17-character Vehicle Identification Number (e.g., \"1HGCM82633A004352\") for exact NHTSA VIN decoding and vehicle recall lookup.",
+      "editor": "textfield",
+      "minLength": 17,
+      "maxLength": 17,
+      "example": "5YJ3E1EA7LF000001"
+    },
+    "vehicle_make": {
+      "title": "Vehicle Make",
+      "type": "string",
+      "description": "Vehicle manufacturer name (e.g., \"Toyota\", \"Ford\", \"Honda\") for direct NHTSA vehicle recall lookup.",
+      "editor": "textfield",
+      "example": "Toyota"
+    },
+    "vehicle_model": {
+      "title": "Vehicle Model",
+      "type": "string",
+      "description": "Vehicle model name (e.g., \"Camry\", \"F-150\", \"Civic\") for direct NHTSA vehicle recall lookup.",
+      "editor": "textfield",
+      "example": "Camry"
+    },
+    "vehicle_year": {
+      "title": "Vehicle Model Year",
+      "type": "integer",
+      "description": "4-digit vehicle model year (e.g., 2021) paired with `vehicle_make` and `vehicle_model` for NHTSA lookup.",
+      "editor": "number",
+      "minimum": 1966,
+      "maximum": 2035,
+      "example": 2021
+    },
+    "date_from": {
+      "title": "Recall Date From (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Optional ISO 8601 date filter (`YYYY-MM-DD`). Only recalls issued on or after this date are returned.",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "example": "2024-01-01"
+    },
+    "limit": {
+      "title": "Maximum Records to Return & Bill",
+      "type": "integer",
+      "description": "Maximum number of unified, ranked recall records to push to the dataset and charge via Pay-Per-Event (`recall-record`).",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 15
+    },
+    "strict_sources": {
+      "title": "Strict Source Mode",
+      "type": "boolean",
+      "description": "If `false` (recommended for MCP agents), partial results are returned with diagnostic warnings if any federal API times out or blocks datacenter IPs. If `true`, fail the Actor run on any upstream source error.",
+      "editor": "checkbox",
+      "default": false
+    }
+  },
+  "required": []
+}
