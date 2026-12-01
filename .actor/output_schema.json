@@ -1,0 +1,26 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "US Recall Shield Output",
+  "description": "Normalized, severity-ranked U.S. federal recall dataset (FDA, CPSC, USDA FSIS, NHTSA) plus structured run diagnostics summary.",
+  "type": "object",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Recall Overview (Dataset)",
+      "description": "Unified federal recall records ranked by relevance, hazard severity, and recency.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "safetyDetails": {
+      "type": "string",
+      "title": "Safety & Distribution Details (Dataset)",
+      "description": "Detailed hazard reasons, consumer remedies, and affected U.S. states.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=safety_details"
+    },
+    "runSummary": {
+      "type": "string",
+      "title": "Run Diagnostics & Latency Summary (OUTPUT)",
+      "description": "Per-agency latency, fetch counts, Pay-Per-Event charge totals, and degraded-source warnings.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    }
+  }
+}

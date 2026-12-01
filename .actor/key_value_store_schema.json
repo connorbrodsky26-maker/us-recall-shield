@@ -1,0 +1,19 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "US Recall Shield Key-Value Store Schema",
+  "description": "Stores the structured run diagnostics summary (OUTPUT) and optional bulk-feed TTL caches.",
+  "collections": {
+    "summary": {
+      "title": "Run Diagnostics Summary",
+      "description": "Compact RunSummary JSON saved under key OUTPUT with per-agency latency and warnings.",
+      "key": "OUTPUT",
+      "contentTypes": ["application/json"]
+    },
+    "feedCache": {
+      "title": "Bulk Feed TTL Cache",
+      "description": "Cached bulk federal recall feeds (e.g., USDA FSIS) for sub-50ms repeat lookups.",
+      "keyPrefix": "CACHE_",
+      "contentTypes": ["application/json"]
+    }
+  }
+}
