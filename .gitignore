@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Local caches & Apify local storage
+.cache/
+storage/
+apify_storage/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
