@@ -1,0 +1,136 @@
+{
+  "by_product_name": [
+    {
+      "RecallID": 10001,
+      "RecallNumber": "25-042",
+      "RecallDate": "2025-01-23T00:00:00",
+      "Description": "This recall involves SafeRide compact folding baby strollers sold nationwide.",
+      "URL": "https://www.cpsc.gov/Recalls/2025/SafeRide-Baby-Strollers-Recalled",
+      "Title": "SafeRide Recalls Compact Folding Baby Strollers Due to Fall and Choking Hazards",
+      "Products": [
+        {
+          "Name": "SafeRide Compact Folding Stroller",
+          "Model": "SR-200",
+          "NumberOfUnits": "About 18,500"
+        }
+      ],
+      "Hazards": [
+        {
+          "Name": "The stroller latch can disengage during use, posing fall and choking hazards to infants."
+        }
+      ],
+      "Remedies": [
+        {
+          "Name": "Consumers should immediately stop using the recalled strollers and contact SafeRide for a free repair kit or full refund."
+        }
+      ],
+      "Manufacturers": [
+        {
+          "Name": "SafeRide Juvenile Products LLC"
+        }
+      ],
+      "ProductUPCs": [
+        {
+          "UPC": "812345001122"
+        }
+      ],
+      "Injuries": [
+        {
+          "Name": "Three reports of latch failure with minor bruising."
+        }
+      ]
+    },
+    {
+      "RecallID": 10002,
+      "RecallNumber": "24-318",
+      "RecallDate": "2024-09-12T00:00:00",
+      "Description": "Sold exclusively in California and Nevada specialty baby boutiques.",
+      "URL": "https://www.cpsc.gov/Recalls/2024/UrbanGlide-Jogging-Stroller",
+      "Title": "UrbanGlide Recalls Jogging Stroller Front Wheel Assembly",
+      "Products": [
+        {
+          "Name": "UrbanGlide Jogging Stroller",
+          "Model": "UG-90",
+          "NumberOfUnits": "About 2,100"
+        }
+      ],
+      "Hazards": [
+        {
+          "Name": "Front wheel can detach during jogging, posing fall and injury hazards."
+        }
+      ],
+      "Remedies": [
+        {
+          "Name": "Contact UrbanGlide for a replacement quick-release skewer."
+        }
+      ],
+      "Importers": [
+        {
+          "Name": "UrbanGlide Gear Inc."
+        }
+      ]
+    }
+  ],
+  "by_recall_title": [
+    {
+      "RecallID": 10001,
+      "RecallNumber": "25-042",
+      "RecallDate": "2025-01-23T00:00:00",
+      "Description": "This recall involves SafeRide compact folding baby strollers sold nationwide.",
+      "URL": "https://www.cpsc.gov/Recalls/2025/SafeRide-Baby-Strollers-Recalled",
+      "Title": "SafeRide Recalls Compact Folding Baby Strollers Due to Fall and Choking Hazards",
+      "Products": [
+        {
+          "Name": "SafeRide Compact Folding Stroller",
+          "Model": "SR-200",
+          "NumberOfUnits": "About 18,500"
+        }
+      ],
+      "Hazards": [
+        {
+          "Name": "The stroller latch can disengage during use, posing fall and choking hazards to infants."
+        }
+      ],
+      "Remedies": [
+        {
+          "Name": "Consumers should immediately stop using the recalled strollers and contact SafeRide for a free repair kit or full refund."
+        }
+      ],
+      "Manufacturers": [
+        {
+          "Name": "SafeRide Juvenile Products LLC"
+        }
+      ]
+    },
+    {
+      "RecallID": 10003,
+      "RecallNumber": "25-099",
+      "RecallDate": "2025-02-14T00:00:00",
+      "Description": "Battery pack integrated into heated stroller hand muffs.",
+      "URL": "https://www.cpsc.gov/Recalls/2025/WarmHands-Stroller-Battery",
+      "Title": "WarmHands Recalls Heated Stroller Muffs Due to Lithium Battery Fire Hazard",
+      "Products": [
+        {
+          "Name": "WarmHands Heated Handlebar Muff",
+          "Model": "WH-5V",
+          "NumberOfUnits": "About 4,000"
+        }
+      ],
+      "Hazards": [
+        {
+          "Name": "The lithium-ion battery pack can overheat and ignite, posing fire and burn hazards."
+        }
+      ],
+      "Remedies": [
+        {
+          "Name": "Stop using the heated muffs and return for a full refund."
+        }
+      ],
+      "Distributors": [
+        {
+          "Name": "WarmHands Outdoor Co."
+        }
+      ]
+    }
+  ]
+}

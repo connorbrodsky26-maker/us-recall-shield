@@ -24,7 +24,7 @@
   - Handle HTTP `404` gracefully as zero matches (`status="empty"`), map Class I/II/III, normalize dates.
   - Write unit tests in `tests/test_fda.py`.
 
-- [ ] **Task 6: CPSC SaferProducts Connector (`src/sources/cpsc.py`)**
+- [x] **Task 6: CPSC SaferProducts Connector (`src/sources/cpsc.py`)**
   - Query `https://www.saferproducts.gov/RestWebServices/Recall?format=json` with strict case-sensitive parameter allowlisting (`ProductName`, `RecallTitle`, `RecallDateStart`).
   - Run two concurrent GET requests (`ProductName` and `RecallTitle`) and merge/deduplicate by `RecallNumber`.
   - Detect HTTP 200 error payloads and gracefully degrade on HTTP 403 datacenter blocks.
