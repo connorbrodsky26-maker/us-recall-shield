@@ -60,5 +60,5 @@
   - `@pytest.mark.live` integration tests verifying real public endpoints and sub-4.0s total latency.
   - Verify `pytest -v --cov=src` passes with >85% coverage on `src/`.
 
-- [ ] **Task 12: Apify Store Documentation & Agent Tool Description (`README.md`)**
+- [x] **Task 12: Apify Store Documentation & Agent Tool Description (`README.md`)**
   - Write high-converting `README.md` with 2-sentence value prop, federal agency coverage table, JSON input/output examples, `recall-record` PPE pricing, and MCP integration instructions.
