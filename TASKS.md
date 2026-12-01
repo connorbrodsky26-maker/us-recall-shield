@@ -49,7 +49,7 @@
   - Filter low-confidence noise (`relevance_score < 25.0` when `query` is used) and slice to `limit`.
   - Write unit tests in `tests/test_scoring.py`.
 
-- [ ] **Task 10: Apify Actor Orchestrator & Pay-Per-Event Charging (`src/main.py`)**
+- [x] **Task 10: Apify Actor Orchestrator & Pay-Per-Event Charging (`src/main.py`)**
   - Implement `async def main()` wrapped in `async with Actor:`.
   - Validate `ActorInput` before charging; run connectors concurrently via `asyncio.gather(..., return_exceptions=True)`.
   - Push each record with `charged_event_name="recall-record"` and respect `event_charge_limit_reached`.
