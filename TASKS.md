@@ -55,7 +55,7 @@
   - Push each record with `charged_event_name="recall-record"` and respect `event_charge_limit_reached`.
   - Save run summary with `SourceDiagnostic` statuses and total latency to KV store key `"OUTPUT"`.
 
-- [ ] **Task 11: End-to-End Pay-Per-Event & Live Integration Tests (`tests/test_actor_ppe.py`, `tests/test_live_integration.py`)**
+- [x] **Task 11: End-to-End Pay-Per-Event & Live Integration Tests (`tests/test_actor_ppe.py`, `tests/test_live_integration.py`)**
   - Subprocess PPE test with `ACTOR_TEST_PAY_PER_EVENT=true` and mocked HTTP server verifying dataset, charging log, and charge-limit cap.
   - `@pytest.mark.live` integration tests verifying real public endpoints and sub-4.0s total latency.
   - Verify `pytest -v --cov=src` passes with >85% coverage on `src/`.
