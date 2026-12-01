@@ -14,7 +14,7 @@
   - Implement strict Pydantic v2 models: `ActorInput`, `UnifiedRecallRecord`, `SourceDiagnostic`.
   - Write unit tests in `tests/test_models.py`.
 
-- [ ] **Task 4: Shared HTTP Client, Rate-Limiter & TTL Cache (`src/utils.py`, `src/cache.py`)**
+- [x] **Task 4: Shared HTTP Client, Rate-Limiter & TTL Cache (`src/utils.py`, `src/cache.py`)**
   - Build shared `httpx.AsyncClient` factory with browser-compatible `User-Agent`, exponential backoff retries (max 2 retries on `429`/`502`/`503`/`504`), and strict per-request timeouts (`3.5s`).
   - Build lightweight TTL disk/memory cache in `src/cache.py` for bulk feeds like USDA FSIS.
 
