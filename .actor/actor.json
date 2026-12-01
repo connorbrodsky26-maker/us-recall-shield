@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "us-recall-shield",
-  "title": "US Recall Shield — Multi-Agency Federal Recall Search (FDA, CPSC, USDA, NHTSA)",
+  "title": "US Recall Shield — FDA, CPSC, USDA & NHTSA Recall Search",
   "description": "Real-time, zero-API-key async aggregation engine querying U.S. FDA, CPSC, USDA FSIS, and NHTSA recall databases concurrently, returning normalized, severity-ranked records for AI shopping, supply-chain, legal due-diligence, and consumer-safety agents.",
   "version": "0.1",
   "usesStandbyMode": false,
