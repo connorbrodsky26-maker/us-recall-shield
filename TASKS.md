@@ -10,7 +10,7 @@
   - Create `.actor/input_schema.json` using flat, primitive, AI-agent-friendly fields with detailed descriptions and examples.
   - Create `.actor/dataset_schema.json` defining clean tabular views for Apify Console and MCP clients.
 
-- [ ] **Task 3: Unified Pydantic Data Models & Input Validator (`src/models.py`)**
+- [x] **Task 3: Unified Pydantic Data Models & Input Validator (`src/models.py`)**
   - Implement strict Pydantic v2 models: `ActorInput`, `UnifiedRecallRecord`, `SourceDiagnostic`.
   - Write unit tests in `tests/test_models.py`.
 
