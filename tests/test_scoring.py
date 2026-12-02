@@ -162,5 +162,96 @@ class TestScoringEngine:
         rec = _make_record(severity_score=80, recall_date="2025-05-25").model_copy(
             update={"relevance_score": 100.0}
         )
-        # 0.60*100 + 0.25*80 + 0.15*100 = 60 + 20 + 15 = 95.0
+        # 0.60*100 + 0.25*80 + 0.15*100 = 60 + 20 + 15 = 95.0 (Ongoing has 0 penalty)
         assert compute_composite_score(rec, reference_date=ref) == 95.0
+
+    def test_singular_plural_and_prefix_relevance_scoring(self) -> None:
+        stroller_rec = _make_record(
+            agency="CPSC",
+            recall_number="25-042",
+            product_title="SafeRide Recalls Compact Folding Baby Strollers Due to Fall Hazard",
+            firm="SafeRide Juvenile Products LLC",
+            hazard="Latch can disengage during use, posing fall hazard to infants.",
+        )
+        score = compute_relevance_score(stroller_rec, "stroller")
+        assert score >= 95.0
+
+        battery_rec = _make_record(
+            agency="CPSC",
+            recall_number="25-100",
+            product_title="PowerMax Lithium-Ion Batteries Recalled Due to Fire Hazard",
+            firm="PowerMax Inc.",
+            hazard="Overheating risk",
+        )
+        assert compute_relevance_score(battery_rec, "lithium battery") >= 95.0
+
+        # Unrelated product still rejected by false-positive guard
+        unrelated = _make_record(
+            agency="CPSC",
+            recall_number="25-200",
+            product_title="Ceramic Coffee Mugs Set of 4",
+            firm="KitchenWare Co.",
+            hazard="Handle can detach when hot.",
+        )
+        assert compute_relevance_score(unrelated, "stroller") < 25.0
+
+    def test_long_description_fda_matching_beyond_truncated_title(self) -> None:
+        long_prefix = "Assorted Gourmet Gift Basket containing " + ("premium snacks " * 25)
+        full_desc = f"{long_prefix} and Organic Creamy Peanut Butter 16oz jar."
+        rec = _make_record(
+            recall_number="F-LONG-2026",
+            product_title=long_prefix[:290] + "…",
+            firm="GiftBox Distributors",
+            hazard="Possible Salmonella contamination",
+        )
+        rec._full_product_description = full_desc
+
+        # Query appears only past the truncated title, inside _full_product_description
+        assert "peanut butter" not in rec.product_title.lower()
+        score = compute_relevance_score(rec, "peanut butter")
+        assert score >= 95.0
+
+    def test_ongoing_outranks_terminated_and_report_date_boosts_recency(self) -> None:
+        ref = date(2026, 2, 25)
+        terminated = _make_record(
+            recall_number="F-TERM",
+            product_title="Creamy Peanut Butter 16oz",
+            severity_score=95,
+            recall_date="2026-02-20",
+        ).model_copy(update={"status": "Terminated"})
+        ongoing = _make_record(
+            recall_number="F-ONGO",
+            product_title="Creamy Peanut Butter 16oz",
+            severity_score=95,
+            recall_date="2026-02-20",
+        ).model_copy(update={"status": "Ongoing"})
+
+        ranked_status = deduplicate_and_rank(
+            [terminated, ongoing],
+            query="peanut butter",
+            limit=5,
+            reference_date=ref,
+        )
+        assert [r.recall_number for r in ranked_status] == ["F-ONGO", "F-TERM"]
+
+        # FDA recall initiated in 2024 but reported in Feb 2026 should use report_date for recency
+        newly_reported = _make_record(
+            recall_number="F-NEWREP",
+            product_title="Creamy Peanut Butter 16oz",
+            severity_score=95,
+            recall_date="2024-12-15",
+        ).model_copy(update={"raw_metadata": {"report_date": "2026-02-20"}})
+        old_reported = _make_record(
+            recall_number="F-OLDREP",
+            product_title="Creamy Peanut Butter 16oz",
+            severity_score=95,
+            recall_date="2025-01-15",
+        ).model_copy(update={"raw_metadata": {"report_date": "2025-01-20"}})
+
+        ranked_dates = deduplicate_and_rank(
+            [old_reported, newly_reported],
+            query="peanut butter",
+            limit=5,
+            reference_date=ref,
+        )
+        assert [r.recall_number for r in ranked_dates] == ["F-NEWREP", "F-OLDREP"]
