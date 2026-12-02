@@ -51,7 +51,7 @@ class _FixtureHTTPServer:
 
                 if parsed.path == "/fda/food/enforcement.json":
                     food = [r for r in fda_fixture["results"] if r["product_type"] == "Food"]
-                    self._send_json(200, {"results": food})
+                    self._send_json(200, {"meta": fda_fixture["meta"], "results": food})
                     return
                 if parsed.path == "/fda/drug/enforcement.json":
                     self._send_json(404, {"error": {"code": "NOT_FOUND", "message": "No matches"}})
@@ -192,6 +192,8 @@ class TestActorPPESubprocess:
         assert summary.records_charged == 2
         assert summary.charge_limit_reached is False
         assert len(summary.diagnostics) == 2
+        fda_diag = next(d for d in summary.diagnostics if d.agency == "FDA")
+        assert fda_diag.source_last_updated == "2025-02-01"
 
     def test_e2e_ppe_charge_limit_enforced_by_usd_cap(
         self, tmp_path: Path, mock_federal_server: _FixtureHTTPServer
