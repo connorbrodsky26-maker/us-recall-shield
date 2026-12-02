@@ -7,13 +7,15 @@ import re
 from datetime import datetime
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
 
 AgencyInputKey = Literal["fda", "cpsc", "usda", "nhtsa"]
 AgencyName = Literal["FDA", "CPSC", "USDA_FSIS", "NHTSA"]
 FdaCategory = Literal["all", "food", "drug", "device"]
 HazardSeverity = Literal["HIGH", "MEDIUM", "LOW", "UNKNOWN"]
 DiagnosticStatus = Literal["ok", "empty", "degraded", "error"]
+
+DEFAULT_AGENCIES: tuple[AgencyInputKey, ...] = ("fda", "cpsc", "nhtsa")
 
 VIN_PATTERN = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")
 ISO_DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -51,8 +53,8 @@ class ActorInput(BaseModel):
         description="Product name, brand, company, allergen, or hazard keyword.",
     )
     agencies: list[AgencyInputKey] = Field(
-        default_factory=lambda: ["fda", "cpsc", "usda", "nhtsa"],
-        description="Federal agencies to query concurrently.",
+        default_factory=lambda: list(DEFAULT_AGENCIES),
+        description="Federal agencies to query concurrently (usda is opt-in due to WAF blocking).",
     )
     fda_category: FdaCategory = Field(
         default="all",
@@ -90,6 +92,10 @@ class ActorInput(BaseModel):
         default=False,
         description="If True, fail the run on any upstream source error.",
     )
+    deduplicate_events: bool = Field(
+        default=True,
+        description="If True, collapse multi-SKU FDA records sharing the same event_id into one record.",
+    )
 
     @field_validator("query", "vehicle_make", "vehicle_model", "date_from", mode="before")
     @classmethod
@@ -113,7 +119,7 @@ class ActorInput(BaseModel):
     @classmethod
     def _normalize_agencies(cls, value: Any) -> list[str]:
         if value is None:
-            return ["fda", "cpsc", "usda", "nhtsa"]
+            return list(DEFAULT_AGENCIES)
         if not isinstance(value, list):
             raise ValueError("agencies must be a list of agency identifiers.")
         seen: list[str] = []
@@ -196,6 +202,9 @@ class UnifiedRecallRecord(BaseModel):
     source_url: Optional[str] = Field(default=None)
     raw_metadata: dict[str, Any] = Field(default_factory=dict)
 
+    # Full un-truncated description retained in-memory for relevance scoring only (omitted from JSON)
+    _full_product_description: Optional[str] = PrivateAttr(default=None)
+
     @field_validator("recall_date")
     @classmethod
     def _validate_recall_date(cls, value: Optional[str]) -> Optional[str]:
@@ -220,6 +229,10 @@ class SourceDiagnostic(BaseModel):
     status: DiagnosticStatus
     latency_ms: float = Field(default=0.0, ge=0.0)
     records_fetched: int = Field(default=0, ge=0)
+    source_last_updated: Optional[str] = Field(
+        default=None,
+        description="Upstream API dataset freshness date/timestamp (e.g., openFDA meta.last_updated).",
+    )
     error_detail: Optional[str] = None
 
 

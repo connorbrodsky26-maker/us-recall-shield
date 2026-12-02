@@ -12,11 +12,21 @@ class TestActorInput:
     def test_valid_query_only_defaults(self) -> None:
         inp = ActorInput(query="  peanut butter  ")
         assert inp.query == "peanut butter"
-        assert inp.agencies == ["fda", "cpsc", "usda", "nhtsa"]
+        assert inp.agencies == ["fda", "cpsc", "nhtsa"]
         assert inp.fda_category == "all"
         assert inp.limit == 15
         assert inp.strict_sources is False
+        assert inp.deduplicate_events is True
         assert inp.has_vehicle_lookup is False
+
+    def test_opt_in_usda_agency_and_deduplicate_events_toggle(self) -> None:
+        inp = ActorInput(
+            query="chicken",
+            agencies=["fda", "usda"],
+            deduplicate_events=False,
+        )
+        assert inp.agencies == ["fda", "usda"]
+        assert inp.deduplicate_events is False
 
     def test_valid_vin_without_query(self) -> None:
         inp = ActorInput(vin=" 1hgcm82633a004352 ")
@@ -127,6 +137,7 @@ class TestUnifiedRecallRecord:
             status="ok",
             latency_ms=210.5,
             records_fetched=12,
+            source_last_updated="2026-02-20",
         )
         summary = RunSummary(
             query="peanut butter",
@@ -138,4 +149,17 @@ class TestUnifiedRecallRecord:
         )
         dumped = summary.model_dump()
         assert dumped["diagnostics"][0]["agency"] == "FDA"
+        assert dumped["diagnostics"][0]["source_last_updated"] == "2026-02-20"
         assert dumped["records_charged"] == 5
+
+    def test_private_full_description_excluded_from_json_dump(self) -> None:
+        rec = UnifiedRecallRecord(
+            agency="FDA",
+            sub_category="food",
+            recall_number="F-9999-2026",
+            product_title="Short clean title",
+        )
+        rec._full_product_description = "Very long full un-truncated product description text"
+        dumped = rec.model_dump()
+        assert "_full_product_description" not in dumped
+        assert rec._full_product_description.startswith("Very long")

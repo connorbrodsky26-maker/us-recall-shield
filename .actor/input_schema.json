@@ -14,16 +14,16 @@
     "agencies": {
       "title": "Federal Agencies",
       "type": "array",
-      "description": "Which U.S. federal recall agencies to query concurrently. Choose from FDA (food/drugs/devices), CPSC (consumer goods/toys/appliances), USDA FSIS (meat/poultry/eggs), and NHTSA (vehicles/tires/car seats).",
+      "description": "Which U.S. federal recall agencies to query concurrently. Defaults to FDA (food/drugs/devices), CPSC (consumer goods/toys/appliances), and NHTSA (vehicles/tires/car seats). USDA FSIS (`usda`) is supported as opt-in because `fsis.usda.gov` blocks most cloud datacenter IPs via Akamai WAF unless a fallback feed URL is configured.",
       "editor": "select",
-      "default": ["fda", "cpsc", "usda", "nhtsa"],
+      "default": ["fda", "cpsc", "nhtsa"],
       "items": {
         "type": "string",
         "enum": ["fda", "cpsc", "usda", "nhtsa"],
         "enumTitles": [
           "FDA (Food, Drugs, Medical Devices)",
           "CPSC (Consumer Products, Toys, Appliances)",
-          "USDA FSIS (Meat, Poultry, Egg Products)",
+          "USDA FSIS (Meat, Poultry, Egg Products — Opt-in)",
           "NHTSA (Vehicles, Tires, Car Seats)"
         ]
       }
@@ -92,6 +92,13 @@
       "description": "If `false` (recommended for MCP agents), partial results are returned with diagnostic warnings if any federal API times out or blocks datacenter IPs. If `true`, fail the Actor run on any upstream source error.",
       "editor": "checkbox",
       "default": false
+    },
+    "deduplicate_events": {
+      "title": "Deduplicate Multi-SKU FDA Events",
+      "type": "boolean",
+      "description": "If `true` (default), collapses multiple FDA SKU recall records sharing the same `event_id` into one representative record (preserving `related_recall_numbers` and `sku_count` in `raw_metadata`) so one multi-SKU recall does not consume multiple billed slots.",
+      "editor": "checkbox",
+      "default": true
     }
   },
   "required": []
