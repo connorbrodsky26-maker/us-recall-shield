@@ -6,7 +6,12 @@ import httpx
 import pytest
 
 from src.models import ActorInput
-from src.sources.cpsc import ALLOWED_CPSC_PARAMS, CPSCSource, build_cpsc_params
+from src.sources.cpsc import (
+    ALLOWED_CPSC_PARAMS,
+    CPSCSource,
+    build_cpsc_params,
+    default_cpsc_date_from,
+)
 from src.utils import create_http_client
 from tests.conftest import load_json_fixture
 
@@ -125,3 +130,30 @@ class TestCPSCSource:
         assert records == []
         assert diag.status == "degraded"
         assert "malformed JSON" in (diag.error_detail or "")
+
+    async def test_applies_default_lookback_date_when_date_from_omitted(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        fixture = load_json_fixture("cpsc_recalls.json")
+        seen_params: list[dict[str, str]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen_params.append(dict(request.url.params))
+            return httpx.Response(200, json=fixture["by_product_name"])
+
+        monkeypatch.delenv("CPSC_LOOKBACK_YEARS", raising=False)
+        expected_start = default_cpsc_date_from()
+        assert expected_start is not None
+
+        source = CPSCSource()
+        inp = ActorInput(query="stroller", agencies=["cpsc"])
+        async with create_http_client(transport=httpx.MockTransport(handler)) as client:
+            records, diag = await source.fetch(inp, client)
+
+        assert diag.status == "ok"
+        assert len(records) == 2
+        assert all(p.get("RecallDateStart") == expected_start for p in seen_params)
+
+        # CPSC_LOOKBACK_YEARS=0 disables default lookback
+        monkeypatch.setenv("CPSC_LOOKBACK_YEARS", "0")
+        assert default_cpsc_date_from() is None
