@@ -5,7 +5,13 @@ from __future__ import annotations
 import httpx
 
 from src.models import ActorInput
-from src.sources.fda import OpenFDASource, build_openfda_search_query, sanitize_lucene_term
+from src.sources.fda import (
+    OpenFDASource,
+    build_openfda_search_query,
+    normalize_whitespace,
+    sanitize_lucene_term,
+    truncate_word_boundary,
+)
 from src.utils import create_http_client
 from tests.conftest import load_json_fixture
 
@@ -142,3 +148,113 @@ class TestOpenFDASource:
         assert diag.status == "degraded"
         assert diag.error_detail is not None
         assert "timeout" in diag.error_detail
+
+    def test_whitespace_normalization_and_word_boundary_truncation(self) -> None:
+        messy = (
+            "Acme   Foods    \n\t   Gourmet   Assorted   Snack   Pack   "
+            + ("crispy almond granola bars " * 15)
+            + "***MatchaFlavor"
+        )
+        normalized = normalize_whitespace(messy)
+        assert "  " not in normalized
+        assert "\n" not in normalized
+
+        truncated = truncate_word_boundary(messy, max_length=120)
+        assert len(truncated) <= 120
+        assert truncated.endswith("…")
+        assert "  " not in truncated
+        assert not truncated.endswith("***Ma…")
+        # Word right before ellipsis must be a complete word from the normalized text
+        last_word = truncated[:-1].split()[-1]
+        assert last_word in normalized.split()
+
+    async def test_multi_sku_event_id_deduplication_and_meta_last_updated(self) -> None:
+        multi_sku_payload = {
+            "meta": {"last_updated": "2026-02-24"},
+            "results": [
+                {
+                    "event_id": "99001",
+                    "recall_number": "F-0501-2026",
+                    "status": "Ongoing",
+                    "classification": "Class I",
+                    "product_type": "Food",
+                    "recalling_firm": "NutriCorp LLC",
+                    "product_description": "Peanut Butter Cups 2-Pack, SKU A",
+                    "reason_for_recall": "Potential Salmonella contamination",
+                    "recall_initiation_date": "20251220",
+                    "report_date": "20260218",
+                    "distribution_pattern": "Nationwide",
+                },
+                {
+                    "event_id": "99001",
+                    "recall_number": "F-0502-2026",
+                    "status": "Ongoing",
+                    "classification": "Class I",
+                    "product_type": "Food",
+                    "recalling_firm": "NutriCorp LLC",
+                    "product_description": "Peanut Butter Cups 6-Pack, SKU B",
+                    "reason_for_recall": "Potential Salmonella contamination",
+                    "recall_initiation_date": "20251220",
+                    "report_date": "20260218",
+                    "distribution_pattern": "Nationwide",
+                },
+                {
+                    "event_id": "99001",
+                    "recall_number": "F-0503-2026",
+                    "status": "Ongoing",
+                    "classification": "Class I",
+                    "product_type": "Food",
+                    "recalling_firm": "NutriCorp LLC",
+                    "product_description": "Peanut Butter Cups Family Size, SKU C",
+                    "reason_for_recall": "Potential Salmonella contamination",
+                    "recall_initiation_date": "20251220",
+                    "report_date": "20260218",
+                    "distribution_pattern": "Nationwide",
+                },
+            ],
+        }
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(200, json=multi_sku_payload)
+
+        transport = httpx.MockTransport(handler)
+        source = OpenFDASource()
+
+        # 1. With deduplicate_events=True and date_from="2026-01-01":
+        #    initiated in Dec 2025 but reported Feb 2026 MUST survive date_from filter,
+        #    and all 3 SKUs sharing event_id=99001 collapse into 1 representative record.
+        inp_dedup = ActorInput(
+            query="peanut butter",
+            agencies=["fda"],
+            fda_category="food",
+            date_from="2026-01-01",
+            deduplicate_events=True,
+        )
+        async with create_http_client(transport=transport) as client:
+            recs_dedup, diag_dedup = await source.fetch(inp_dedup, client)
+
+        assert diag_dedup.status == "ok"
+        assert diag_dedup.source_last_updated == "2026-02-24"
+        assert len(recs_dedup) == 1
+        assert recs_dedup[0].raw_metadata["sku_count"] == 3
+        assert recs_dedup[0].raw_metadata["related_recall_numbers"] == [
+            "F-0501-2026",
+            "F-0502-2026",
+            "F-0503-2026",
+        ]
+        # Merged full descriptions preserve all SKU text for downstream relevance scoring
+        assert "Family Size" in (recs_dedup[0]._full_product_description or "")
+
+        # 2. With deduplicate_events=False, all 3 individual SKU records are returned
+        inp_raw = ActorInput(
+            query="peanut butter",
+            agencies=["fda"],
+            fda_category="food",
+            date_from="2026-01-01",
+            deduplicate_events=False,
+        )
+        async with create_http_client(transport=transport) as client:
+            recs_raw, diag_raw = await source.fetch(inp_raw, client)
+
+        assert diag_raw.status == "ok"
+        assert len(recs_raw) == 3
