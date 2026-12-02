@@ -20,6 +20,19 @@ from src.utils import infer_severity_from_text, parse_date_to_iso, request_with_
 
 NHTSA_VPIC_DEFAULT_BASE_URL = "https://vpic.nhtsa.dot.gov/api/vehicles"
 NHTSA_RECALLS_DEFAULT_BASE_URL = "https://api.nhtsa.gov/recalls"
+DEFAULT_NHTSA_TIMEOUT_SECONDS = 9.0
+
+
+def get_nhtsa_timeout_seconds() -> float:
+    """Return adaptive NHTSA timeout budget (configurable via NHTSA_TIMEOUT_SECONDS)."""
+    raw = os.environ.get("NHTSA_TIMEOUT_SECONDS")
+    if raw is None or not raw.strip():
+        return DEFAULT_NHTSA_TIMEOUT_SECONDS
+    try:
+        parsed = float(raw.strip())
+        return max(0.1, parsed)
+    except ValueError:
+        return DEFAULT_NHTSA_TIMEOUT_SECONDS
 
 
 def _as_bool(value: Any) -> bool:
@@ -134,10 +147,14 @@ class NHTSASource(BaseRecallSource):
         self,
         vin: str,
         client: httpx.AsyncClient,
+        *,
+        timeout: Optional[float] = None,
     ) -> tuple[Optional[tuple[str, str, str]], Optional[str]]:
         url = f"{self.vpic_base_url}/DecodeVinValues/{vin}"
         try:
-            resp = await request_with_retry(client, "GET", url, params={"format": "json"})
+            resp = await request_with_retry(
+                client, "GET", url, params={"format": "json"}, timeout=timeout
+            )
         except httpx.TimeoutException as exc:
             return None, f"NHTSA vPIC VIN decode timeout ({exc})"
         except httpx.HTTPError as exc:
@@ -170,8 +187,13 @@ class NHTSASource(BaseRecallSource):
         self,
         actor_input: ActorInput,
         client: httpx.AsyncClient,
+        *,
+        request_timeout: Optional[float] = None,
     ) -> tuple[list[UnifiedRecallRecord], SourceDiagnostic]:
         started = time.perf_counter()
+        effective_timeout = (
+            request_timeout if request_timeout is not None else get_nhtsa_timeout_seconds()
+        )
 
         # Skip cleanly when only keyword query is supplied and no vehicle fields are set
         if not actor_input.has_vehicle_lookup:
@@ -188,7 +210,9 @@ class NHTSASource(BaseRecallSource):
         model_year: str
 
         if actor_input.vin:
-            decoded, err = await self._decode_vin(actor_input.vin, client)
+            decoded, err = await self._decode_vin(
+                actor_input.vin, client, timeout=effective_timeout
+            )
             if decoded is None:
                 status = "degraded" if err and "timeout" in err.lower() else "error"
                 return [], SourceDiagnostic(
@@ -211,7 +235,9 @@ class NHTSASource(BaseRecallSource):
         params = {"make": make, "model": model, "modelYear": model_year}
 
         try:
-            resp = await request_with_retry(client, "GET", url, params=params)
+            resp = await request_with_retry(
+                client, "GET", url, params=params, timeout=effective_timeout
+            )
         except httpx.TimeoutException as exc:
             return [], SourceDiagnostic(
                 agency="NHTSA",

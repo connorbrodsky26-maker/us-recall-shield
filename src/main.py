@@ -24,7 +24,7 @@ from src.models import ActorInput, RunSummary, SourceDiagnostic, UnifiedRecallRe
 from src.scoring import deduplicate_and_rank
 from src.sources.cpsc import CPSCSource
 from src.sources.fda import OpenFDASource
-from src.sources.nhtsa import NHTSASource
+from src.sources.nhtsa import NHTSASource, get_nhtsa_timeout_seconds
 from src.sources.usda import USDAFSISSource
 from src.utils import create_http_client
 
@@ -32,6 +32,21 @@ logger = logging.getLogger(__name__)
 
 PPE_EVENT_NAME = "recall-record"
 PER_SOURCE_BUDGET_SECONDS = 3.6
+
+
+def resolve_source_timeout(
+    agency_label: str,
+    actor_input: ActorInput,
+    *,
+    default_timeout: float = PER_SOURCE_BUDGET_SECONDS,
+    nhtsa_timeout: Optional[float] = None,
+) -> float:
+    """Use adaptive per-source timeout: 3.6s for fast keyword sources, up to 9.0s for NHTSA vehicle lookups."""
+    if agency_label == "NHTSA" and (
+        actor_input.has_vehicle_lookup or actor_input.agencies == ["nhtsa"]
+    ):
+        return nhtsa_timeout if nhtsa_timeout is not None else get_nhtsa_timeout_seconds()
+    return default_timeout
 
 
 def _build_connectors(actor_input: ActorInput) -> list[tuple[str, Any]]:
@@ -58,6 +73,8 @@ async def _run_connector_with_budget(
     try:
         if isinstance(connector, USDAFSISSource):
             coro = connector.fetch(actor_input, client, kv_store=kv_store)
+        elif isinstance(connector, NHTSASource):
+            coro = connector.fetch(actor_input, client, request_timeout=timeout_seconds)
         else:
             coro = connector.fetch(actor_input, client)
         return await asyncio.wait_for(coro, timeout=timeout_seconds)
@@ -85,6 +102,7 @@ async def execute_recall_search(
     client: Optional[httpx.AsyncClient] = None,
     kv_store: Optional[Any] = None,
     per_source_timeout: float = PER_SOURCE_BUDGET_SECONDS,
+    nhtsa_timeout: Optional[float] = None,
 ) -> tuple[list[UnifiedRecallRecord], list[SourceDiagnostic], int]:
     """Run all enabled federal connectors concurrently, then deduplicate and rank results.
 
@@ -103,7 +121,12 @@ async def execute_recall_search(
                     actor_input,
                     http_client,
                     kv_store=kv_store,
-                    timeout_seconds=per_source_timeout,
+                    timeout_seconds=resolve_source_timeout(
+                        agency_label,
+                        actor_input,
+                        default_timeout=per_source_timeout,
+                        nhtsa_timeout=nhtsa_timeout,
+                    ),
                 )
                 for agency_label, connector in connectors
             ],
