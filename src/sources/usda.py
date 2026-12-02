@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import email.utils
 import html
 import os
 import re
 import time
+import xml.etree.ElementTree as ET
 from typing import Any, Mapping, Optional
 
 import httpx
@@ -251,8 +253,51 @@ def _parse_usda_record(item: Mapping[str, Any]) -> Optional[UnifiedRecallRecord]
     )
 
 
+def _parse_rss_feed(xml_text: str) -> list[dict[str, Any]]:
+    """Parse an optional USDA FSIS RSS/XML fallback feed into normalized FSIS-style dicts."""
+    root = ET.fromstring(xml_text)
+    items: list[dict[str, Any]] = []
+    for idx, node in enumerate(root.findall(".//item"), start=1):
+        title = _strip_html(node.findtext("title") or "")
+        desc = _strip_html(node.findtext("description") or "")
+        link = (node.findtext("link") or "").strip()
+        guid = (node.findtext("guid") or "").strip()
+        pub_raw = (node.findtext("pubDate") or "").strip()
+
+        iso_date = parse_date_to_iso(pub_raw)
+        if not iso_date and pub_raw:
+            try:
+                iso_date = email.utils.parsedate_to_datetime(pub_raw).strftime("%Y-%m-%d")
+            except (TypeError, ValueError):
+                iso_date = None
+
+        # Extract recall number pattern like 004-2025 from title/guid/link if present
+        num_match = re.search(r"\b(\d{3}-\d{4})\b", f"{title} {guid} {link}")
+        recall_num = num_match.group(1) if num_match else (guid or f"RSS-{idx:04d}")
+
+        items.append(
+            {
+                "field_recall_number": recall_num,
+                "langcode": "en",
+                "field_title": title or f"USDA FSIS Recall {recall_num}",
+                "field_summary": desc,
+                "field_establishment": "Unknown",
+                "field_recall_date": iso_date or "",
+                "field_recall_classification": "",
+                "field_risk_level": "",
+                "field_recall_reason": desc[:240],
+                "field_product_items": title,
+                "field_states": "",
+                "field_recall_url": link,
+                "field_active_notice": "True",
+                "field_closed_date": "",
+            }
+        )
+    return items
+
+
 class USDAFSISSource(BaseRecallSource):
-    """USDA FSIS bulk recall feed connector with TTL caching and graceful degradation."""
+    """USDA FSIS bulk recall feed connector with TTL caching, fallback URL, and graceful degradation."""
 
     agency_key = "usda"
     agency_label = "USDA_FSIS"
@@ -260,6 +305,7 @@ class USDAFSISSource(BaseRecallSource):
     def __init__(
         self,
         base_url: Optional[str] = None,
+        fallback_url: Optional[str] = None,
         cache: Optional[TTLCache] = None,
         cache_ttl: float = 3600.0,
     ) -> None:
@@ -268,20 +314,18 @@ class USDAFSISSource(BaseRecallSource):
             or os.environ.get("US_RECALL_SHIELD_USDA_BASE_URL")
             or USDA_FSIS_DEFAULT_URL
         )
+        raw_fallback = fallback_url or os.environ.get("US_RECALL_SHIELD_USDA_FALLBACK_URL")
+        self.fallback_url = raw_fallback.strip() if raw_fallback and raw_fallback.strip() else None
         self.cache = cache if cache is not None else default_cache
         self.cache_ttl = cache_ttl
 
-    async def _load_feed(
+    async def _fetch_feed_url(
         self,
+        url: str,
         client: httpx.AsyncClient,
-        kv_store: Optional[Any] = None,
     ) -> tuple[Optional[list[dict[str, Any]]], Optional[str]]:
-        cached = await self.cache.get_with_kv_fallback(USDA_CACHE_KEY, kv_store=kv_store)
-        if isinstance(cached, list):
-            return cached, None
-
         try:
-            resp = await request_with_retry(client, "GET", self.base_url)
+            resp = await request_with_retry(client, "GET", url)
         except httpx.TimeoutException as exc:
             return None, f"USDA FSIS timeout ({exc})"
         except httpx.HTTPError as exc:
@@ -293,6 +337,15 @@ class USDAFSISSource(BaseRecallSource):
         if resp.status_code >= 400:
             return None, f"USDA FSIS HTTP {resp.status_code}"
 
+        content_type = (resp.headers.get("content-type") or "").lower()
+        body_text = resp.text.lstrip()
+        if "xml" in content_type or body_text.startswith("<"):
+            try:
+                parsed = _parse_rss_feed(body_text)
+                return deduplicate_usda_records(parsed), None
+            except ET.ParseError as exc:
+                return None, f"USDA FSIS invalid XML ({exc})"
+
         try:
             payload = resp.json()
         except ValueError as exc:
@@ -301,7 +354,26 @@ class USDAFSISSource(BaseRecallSource):
         if not isinstance(payload, list):
             return None, f"USDA FSIS unexpected payload type: {type(payload).__name__}"
 
-        deduped = deduplicate_usda_records(payload)
+        return deduplicate_usda_records(payload), None
+
+    async def _load_feed(
+        self,
+        client: httpx.AsyncClient,
+        kv_store: Optional[Any] = None,
+    ) -> tuple[Optional[list[dict[str, Any]]], Optional[str]]:
+        cached = await self.cache.get_with_kv_fallback(USDA_CACHE_KEY, kv_store=kv_store)
+        if isinstance(cached, list):
+            return cached, None
+
+        deduped, primary_err = await self._fetch_feed_url(self.base_url, client)
+        if deduped is None and self.fallback_url:
+            deduped, fallback_err = await self._fetch_feed_url(self.fallback_url, client)
+            if deduped is None:
+                return None, f"{primary_err}; fallback failed: {fallback_err}"
+
+        if deduped is None:
+            return None, primary_err
+
         await self.cache.set_with_kv_fallback(
             USDA_CACHE_KEY,
             deduped,

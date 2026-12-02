@@ -110,3 +110,40 @@ class TestUSDAFSISSource:
         assert records == []
         assert diag.status == "degraded"
         assert "timeout" in (diag.error_detail or "")
+
+    async def test_fallback_rss_feed_used_when_primary_403(self, tmp_path: Path) -> None:
+        rss_xml = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0">
+          <channel>
+            <title>USDA FSIS Recalls</title>
+            <item>
+              <title>Recall 012-2026: Valley Farms Chicken Nuggets Due to Salmonella</title>
+              <description>Possible Salmonella contamination in frozen chicken nuggets.</description>
+              <link>https://www.fsis.usda.gov/recalls-alerts/valley-farms-012-2026</link>
+              <pubDate>Mon, 16 Feb 2026 12:00:00 GMT</pubDate>
+            </item>
+          </channel>
+        </rss>"""
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            if "fallback.example" in str(request.url):
+                return httpx.Response(
+                    200, text=rss_xml, headers={"content-type": "application/rss+xml"}
+                )
+            return httpx.Response(403, text="Akamai WAF Forbidden")
+
+        transport = httpx.MockTransport(handler)
+        cache = TTLCache(cache_dir=tmp_path, default_ttl=3600.0)
+        source = USDAFSISSource(
+            fallback_url="https://fallback.example/usda-recalls.xml", cache=cache
+        )
+        inp = ActorInput(query="salmonella", agencies=["usda"])
+
+        async with create_http_client(transport=transport) as client:
+            records, diag = await source.fetch(inp, client)
+
+        assert diag.status == "ok"
+        assert len(records) == 1
+        assert records[0].recall_number == "012-2026"
+        assert records[0].recall_date == "2026-02-16"
+        assert records[0].hazard_severity == "HIGH"
